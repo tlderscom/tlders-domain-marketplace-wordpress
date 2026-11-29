@@ -1,0 +1,30 @@
+/* TLDers Domain Marketplace. Uses --tlders-* variables from TLDers Core. */
+.tlders-mk__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.tlders-mk__card { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-mk__card[hidden] { display: none; }
+.tlders-mk__card > * { margin: 0; }
+.tlders-mk__domain { font-size: 1.15rem; line-height: 1.3; word-break: break-word; }
+.tlders-mk__domain a { text-decoration: none; }
+.tlders-mk__price { font-weight: 700; font-size: 1.2em; }
+.tlders-mk__price--offer { font-size: 1em; color: var(--tlders-muted); }
+.tlders-mk__meta { color: var(--tlders-muted); font-size: .88em; }
+.tlders-mk__actions { margin-top: auto !important; display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; padding-top: .4rem; }
+.tlders-mk__actions .tlders-btn { text-decoration: none; }
+.tlders-mk__badges:empty { display: none; }
+.tlders-mk__badge { display: inline-block; margin-right: .35rem; font-size: .75em; font-weight: 700; padding: .15em .6em; border-radius: 999px; background: rgba(127,127,127,.12); }
+.tlders-mk__badge--verified { background: rgba(21,128,61,.12); color: var(--tlders-ok); }
+.tlders-mk__badge--sold { background: rgba(185,28,28,.1); color: var(--tlders-bad); }
+.tlders-mk__badge--pending { background: rgba(180,83,9,.1); color: var(--tlders-warn); }
+.tlders-mk__filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.tlders-mk__filters input, .tlders-mk__filters select { padding: .5em .7em; font: inherit; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-mk__filters input { flex: 1 1 12rem; min-width: 0; }
+.tlders-mk--single { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); align-items: start; margin-bottom: 2rem; }
+.tlders-mk__hero > * { margin: 0 0 .5rem; }
+.tlders-mk__big { font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; line-height: 1.1; word-break: break-word; }
+.tlders-mk__form { padding: 1.1rem; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-mk__form h3 { margin-top: 0; }
+.tlders-mk__form input:not([type=hidden]), .tlders-mk__form textarea { width: 100%; box-sizing: border-box; padding: .5em .7em; font: inherit; border: 1px solid var(--tlders-border); border-radius: var(--tlders-radius); }
+.tlders-mk__row { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.tlders-mk__hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.tlders-mk__result.is-ok { color: var(--tlders-ok); font-weight: 600; }
+.tlders-mk__result.is-error { color: var(--tlders-bad); font-weight: 600; }
