@@ -2,7 +2,7 @@
 
 Buy, sell and list domain names on your WordPress site: listing pages with buy-now prices and an offer form, seller submissions with moderation, and DNS-based ownership verification.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.2.0 or newer**.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## Features
@@ -25,6 +25,21 @@ Buy, sell and list domain names on your WordPress site: listing pages with buy-n
 | `[tlders_marketplace category="brandable" orderby="price" limit="12"]` | Filtered list |
 | `[tlders_marketplace show_sold="yes"]` | Include sold domains (with a Sold badge) |
 | `[tlders_submit_domain]` | The seller submission form |
+
+## Free and Pro
+Everything above is free and complete. [TLDers Pro](https://tlders.com/) adds:
+- **Seller dashboard:** `[tlders_seller_dashboard]`.
+- **Counter-offers** and auto-decline.
+- **CSV import** of listings.
+- **Listing statistics.**
+- **Commission records.**
+
+**Hooks** (version 0.2.0):
+- `tlders_marketplace_listing_box`, `tlders_marketplace_listing_saved`, `tlders_marketplace_offer_box` and `tlders_marketplace_offer_saved` extend the editors.
+- `tlders_marketplace_dashboard_html` renders the seller dashboard.
+
+## Your data
+Deleting the plugin keeps listings and offers unless **Delete a TLDers plugin's data when the plugin is deleted** is ticked on the TLDers dashboard. See `uninstall.php`.
 
 ## Install
 Copy this folder to `wp-content/plugins/tlders-domain-marketplace/` (the folder must be named `tlders-domain-marketplace`), or zip it and upload it in **Plugins → Add New → Upload**. Then activate it.

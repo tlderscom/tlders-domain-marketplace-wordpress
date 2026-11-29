@@ -1,6 +1,7 @@
 <?php
 namespace TLDers\Marketplace;
 
+use TLDers\Core\Features;
 use TLDers\Core\Domain;
 use TLDers\Core\Fields;
 use TLDers\Core\Format;
@@ -24,7 +25,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.1.0';
+		return '0.2.0';
 	}
 
 	public function description(): string {
@@ -37,6 +38,25 @@ final class Module extends Base {
 
 	protected function menu_title(): string {
 		return __( 'Marketplace Settings', 'tlders-domain-marketplace' );
+	}
+
+	public function free_features(): array {
+		return array(
+			__( 'Listings with buy-now prices, offers, categories and sold status', 'tlders-domain-marketplace' ),
+			__( 'Offer form with email to you, the seller and the buyer', 'tlders-domain-marketplace' ),
+			__( 'Seller submissions with moderation', 'tlders-domain-marketplace' ),
+			__( 'DNS ownership verification and spam protection without CAPTCHAs', 'tlders-domain-marketplace' ),
+		);
+	}
+
+	public function pro_features(): array {
+		return array(
+			'market.dashboard' => array( 'label' => __( 'Seller dashboard', 'tlders-domain-marketplace' ), 'description' => __( 'Sellers sign in with an emailed link to see their listings, views and offers on the front end.', 'tlders-domain-marketplace' ) ),
+			'market.counter' => array( 'label' => __( 'Counter-offers and auto-decline', 'tlders-domain-marketplace' ), 'description' => __( 'Send counter-offers from the offer screen, and decline offers below a hidden floor automatically.', 'tlders-domain-marketplace' ) ),
+			'market.csv' => array( 'label' => __( 'CSV import of listings', 'tlders-domain-marketplace' ), 'description' => __( 'Add or update many listings at once from a spreadsheet.', 'tlders-domain-marketplace' ) ),
+			'market.stats' => array( 'label' => __( 'Listing statistics', 'tlders-domain-marketplace' ), 'description' => __( 'Views, offers and offer rate for every listing.', 'tlders-domain-marketplace' ) ),
+			'market.commission' => array( 'label' => __( 'Commission records', 'tlders-domain-marketplace' ), 'description' => __( 'Record the sale price and your commission when a listing sells, with totals and CSV export.', 'tlders-domain-marketplace' ) ),
+		);
 	}
 
 	public function settings_fields(): array {
@@ -134,6 +154,8 @@ final class Module extends Base {
 		}
 		add_shortcode( 'tlders_marketplace', array( $this, 'shortcode_grid' ) );
 		add_shortcode( 'tlders_submit_domain', array( $this, 'shortcode_submit' ) );
+		// TLDers Pro's seller dashboard. Without Pro the shortcode renders nothing (never raw text).
+		add_shortcode( 'tlders_seller_dashboard', static fn( $atts ) => (string) apply_filters( 'tlders_marketplace_dashboard_html', '', (array) $atts ) );
 	}
 
 	public function normalize_title( array $data, array $postarr ): array {
@@ -351,6 +373,8 @@ final class Module extends Base {
 	public function render_listing_box( WP_Post $post ): void {
 		wp_nonce_field( 'tlders_mk_save', 'tlders_mk_nonce' );
 		Fields::render_table( $post->ID, Listing::PREFIX, Listing::fields(), 'tlders_mk' );
+		/** Extra listing settings (TLDers Pro adds the auto-decline floor, sale and commission). */
+		do_action( 'tlders_marketplace_listing_box', $post );
 	}
 
 	public function render_verify_box( WP_Post $post ): void {
@@ -404,6 +428,8 @@ final class Module extends Base {
 			Listing::verify( $post_id );
 		}
 		// phpcs:enable
+		/** After a listing is saved (nonce and capability already checked). */
+		do_action( 'tlders_marketplace_listing_saved', $post_id );
 	}
 
 	public function offer_meta_box(): void {
@@ -422,6 +448,8 @@ final class Module extends Base {
 		echo '<tr><th><label for="tlders_mk_offer_status">' . esc_html__( 'Status', 'tlders-domain-marketplace' ) . '</label></th><td>';
 		Fields::render_input( 'tlders_mk_offer_status', 'tlders_mk_offer[status]', Listing::offer_fields()['status'], $v['status'] );
 		echo '</td></tr></tbody></table>';
+		/** Extra offer tools (TLDers Pro adds counter-offers). */
+		do_action( 'tlders_marketplace_offer_box', $post );
 	}
 
 	public function save_offer( int $post_id, WP_Post $post ): void {
@@ -431,6 +459,8 @@ final class Module extends Base {
 		$in    = Fields::posted( 'tlders_mk_offer' );
 		$field = Listing::offer_fields()['status'];
 		update_post_meta( $post_id, Listing::PREFIX . 'status', Fields::sanitize( $field, $in['status'] ?? 'new' ) );
+		/** After an offer is saved (nonce and capability already checked). */
+		do_action( 'tlders_marketplace_offer_saved', $post_id );
 		if ( 'private' !== $post->post_status ) {
 			remove_action( 'save_post_' . Listing::OFFER_CPT, array( $this, 'save_offer' ), 10 );
 			wp_update_post( array( 'ID' => $post_id, 'post_status' => 'private' ) ); // Never publish offers.
@@ -618,5 +648,15 @@ final class Module extends Base {
 			. '<p class="tlders-mk__row"><label>' . esc_html__( 'Your name', 'tlders-domain-marketplace' ) . '<br><input type="text" name="name" required autocomplete="name"></label> <label>' . esc_html__( 'Email', 'tlders-domain-marketplace' ) . '<br><input type="email" name="email" required autocomplete="email"></label></p>'
 			. '<p><button type="submit" class="tlders-btn">' . esc_html__( 'Submit for review', 'tlders-domain-marketplace' ) . '</button></p>'
 			. '<p class="tlders-mk__result" role="status" aria-live="polite"></p></form></div>';
+	}
+
+	protected function render_settings_extra(): void {
+		/** TLDers Pro adds its tools for this plugin here. */
+		do_action( 'tlders_marketplace_settings_extra', $this );
+		foreach ( array_keys( $this->pro_features() ) as $id ) {
+			if ( ! Features::can_use( $id ) ) {
+				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+			}
+		}
 	}
 }
