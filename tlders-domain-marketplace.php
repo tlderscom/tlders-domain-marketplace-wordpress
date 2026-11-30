@@ -3,7 +3,7 @@
  * Plugin Name:       TLDers Domain Marketplace
  * Plugin URI:        https://tlders.com/
  * Description:       Buy, sell and list domain names: listing pages with buy-now prices and offers, seller submissions with DNS ownership verification. Shortcodes: [tlders_marketplace] [tlders_submit_domain]
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.5
  * Requires PHP:      8.0
  * Requires Plugins:  tlders-core

@@ -2,14 +2,14 @@
 Contributors: tlders
 Tags: domains for sale, domain marketplace, make an offer, domain broker, sell domains
 Requires at least: 6.5
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: tlders-core
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Buy, sell and list domain names on your site: listing pages with buy-now prices and an offer form, seller submissions with moderation, and DNS-based ownership verification.
+List and sell domain names: listing pages with buy-now prices and offers, moderated seller submissions and DNS ownership checks.
 
 == Description ==
 
@@ -37,6 +37,9 @@ Deleting the plugin keeps listings, offers and settings unless you tick **Delete
 To verify ownership, the domain's TXT records are looked up through Google Public DNS over HTTPS (https://dns.google, privacy: https://developers.google.com/speed/public-dns/privacy). Only the domain name is sent.
 
 == Changelog ==
+
+= 0.2.1 =
+* Tested with WordPress 7.1. Code fixes found by Plugin Check.
 
 = 0.2.0 =
 * Free vs Pro: Pro feature declarations and hooks for TLDers Pro.
