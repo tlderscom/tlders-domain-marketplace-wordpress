@@ -25,7 +25,7 @@ final class Module extends Base {
 	}
 
 	public function version(): string {
-		return '0.2.2';
+		return '0.2.3';
 	}
 
 	public function description(): string {
@@ -155,7 +155,7 @@ final class Module extends Base {
 		add_shortcode( 'tlders_marketplace', array( $this, 'shortcode_grid' ) );
 		add_shortcode( 'tlders_submit_domain', array( $this, 'shortcode_submit' ) );
 		// TLDers Pro's seller dashboard. Without Pro the shortcode renders nothing (never raw text).
-		add_shortcode( 'tlders_seller_dashboard', static fn( $atts ) => (string) apply_filters( 'tlders_marketplace_dashboard_html', '', (array) $atts ) );
+		add_shortcode( 'tlders_seller_dashboard', static fn( $atts ) => self::kses( (string) apply_filters( 'tlders_marketplace_dashboard_html', '', (array) $atts ) ) );
 	}
 
 	public function normalize_title( array $data, array $postarr ): array {
@@ -576,7 +576,7 @@ final class Module extends Base {
 			usort( $items, static fn( $a, $b ) => $a['length'] <=> $b['length'] ?: strcmp( $a['domain'], $b['domain'] ) );
 		}
 		if ( ! $items ) {
-			return '<p class="tlders-mk__empty">' . esc_html__( 'No domains are listed right now.', 'tlders-domain-marketplace' ) . '</p>';
+			return self::kses( '<p class="tlders-mk__empty">' . esc_html__( 'No domains are listed right now.', 'tlders-domain-marketplace' ) . '</p>' );
 		}
 		$this->enqueue_assets();
 
@@ -595,7 +595,7 @@ final class Module extends Base {
 		}
 		$html .= '<div class="tlders-mk__grid">' . implode( '', array_map( array( $this, 'card' ), $items ) ) . '</div>';
 		$html .= '<p class="tlders-mk__none" hidden>' . esc_html__( 'No domains match your search.', 'tlders-domain-marketplace' ) . '</p>';
-		return $html . '</div>';
+		return self::kses( $html . '</div>' );
 	}
 
 	public function offer_form( array $d ): string {
@@ -633,7 +633,7 @@ final class Module extends Base {
 		} elseif ( 'sold' === $d['status'] ) {
 			$box .= '<p>' . esc_html__( 'This domain has been sold.', 'tlders-domain-marketplace' ) . '</p>';
 		}
-		return $box . '</div>' . $content;
+		return self::kses( $box . '</div>' ) . $content;
 	}
 
 	public function shortcode_submit(): string {
@@ -641,13 +641,13 @@ final class Module extends Base {
 			return '';
 		}
 		$this->enqueue_assets();
-		return '<div class="tlders-tool tlders-mk"><form class="tlders-mk__form" data-endpoint="marketplace/submit">' . $this->form_hidden()
+		return self::kses( '<div class="tlders-tool tlders-mk"><form class="tlders-mk__form" data-endpoint="marketplace/submit">' . $this->form_hidden()
 			. '<p><label>' . esc_html__( 'Domain name', 'tlders-domain-marketplace' ) . '<br><input type="text" name="domain" required placeholder="example.com" spellcheck="false"></label></p>'
 			. '<p class="tlders-mk__row"><label>' . esc_html__( 'Buy-now price (optional)', 'tlders-domain-marketplace' ) . '<br><input type="number" name="price" min="1" step="1"></label> <label>' . esc_html__( 'Minimum offer (optional)', 'tlders-domain-marketplace' ) . '<br><input type="number" name="min_offer" min="1" step="1"></label></p>'
 			. '<p><label>' . esc_html__( 'Description (optional)', 'tlders-domain-marketplace' ) . '<br><textarea name="description" rows="3" maxlength="3000"></textarea></label></p>'
 			. '<p class="tlders-mk__row"><label>' . esc_html__( 'Your name', 'tlders-domain-marketplace' ) . '<br><input type="text" name="name" required autocomplete="name"></label> <label>' . esc_html__( 'Email', 'tlders-domain-marketplace' ) . '<br><input type="email" name="email" required autocomplete="email"></label></p>'
 			. '<p><button type="submit" class="tlders-btn">' . esc_html__( 'Submit for review', 'tlders-domain-marketplace' ) . '</button></p>'
-			. '<p class="tlders-mk__result" role="status" aria-live="polite"></p></form></div>';
+			. '<p class="tlders-mk__result" role="status" aria-live="polite"></p></form></div>' );
 	}
 
 	protected function render_settings_extra(): void {
@@ -655,7 +655,7 @@ final class Module extends Base {
 		do_action( 'tlders_marketplace_settings_extra', $this );
 		foreach ( array_keys( $this->pro_features() ) as $id ) {
 			if ( ! Features::can_use( $id ) ) {
-				echo Features::locked( $id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in locked().
+				echo wp_kses( Features::locked( $id ), \TLDers\Core\Module::allowed_html() );
 			}
 		}
 	}

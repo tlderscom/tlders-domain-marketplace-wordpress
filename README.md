@@ -2,7 +2,7 @@
 
 Buy, sell and list domain names on your WordPress site: listing pages with buy-now prices and an offer form, seller submissions with moderation, and DNS-based ownership verification.
 
-**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.3.0 or newer**.
+**Requires:** [TLDers Core](https://github.com/tlderscom/tlders-core-wordpress) **0.4.0 or newer**.
 **Requirements:** WordPress 6.5+, PHP 8.0+.
 
 ## Features
