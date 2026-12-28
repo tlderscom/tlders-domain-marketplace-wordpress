@@ -614,7 +614,7 @@ final class Module extends Base {
 	}
 
 	public function single_content( string $content ): string {
-		if ( ! is_singular( Listing::CPT ) || ! in_the_loop() || ! is_main_query() ) {
+		if ( post_password_required() || ! is_singular( Listing::CPT ) || ! in_the_loop() || ! is_main_query() ) {
 			return $content;
 		}
 		$d = Listing::get( get_the_ID(), $this->currency() );

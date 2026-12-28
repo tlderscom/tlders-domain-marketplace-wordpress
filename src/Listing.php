@@ -97,7 +97,7 @@ final class Listing {
 			}
 		}
 		if ( ! $records ) {
-			$doh = Http::get_json( 'https://dns.google/resolve?type=TXT&name=' . rawurlencode( $domain ), 0 );
+			$doh = Http::get_json( 'https://dns.google/resolve?type=TXT&name=' . rawurlencode( $domain ), 0, array(), array( 'Answer' ) );
 			if ( ! is_wp_error( $doh ) ) {
 				foreach ( (array) ( $doh['Answer'] ?? array() ) as $a ) {
 					if ( 16 === (int) ( $a['type'] ?? 0 ) ) {
